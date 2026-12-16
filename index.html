@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Анкета</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: white;
+    }
+
+    .block {
+      width: 450px;
+      margin: 40px auto;
+      padding: 20px;
+      background: white;
+      border: 1px solid silver;
+      border-radius: 6px;
+    }
+
+    h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .field {
+      width: 100%;
+      padding: 7px;
+      margin: 5px 0 12px;
+      box-sizing: border-box;
+    }
+
+    .group {
+      margin: 5px 0 12px;
+    }
+
+    button {
+      padding: 9px 18px;
+      background: royalblue;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: lightgray;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="block1" class="block">
+    <h2>Вход</h2>
+
+    Имя:
+    <input type="text" id="name" class="field">
+
+    Пароль:
+    <input type="password" id="pass" class="field">
+
+    <button onclick="login()">Войти</button>
+  </div>
+
+  <div id="blockAsk" class="block" style="display: none; text-align: center;">
+    <h2 id="askTitle"></h2>
+    <p>Хотите заново пройти анкетирование?</p>
+    <button onclick="openSurvey()">Да</button>
+    <button onclick="showSaved()">Нет</button>
+  </div>
+
+  <div id="block2" class="block" style="display: none;">
+    <h2 id="title2"></h2>
+
+    <form id="form" oninput="checkForm()" onchange="checkForm()" onsubmit="return false;">
+      1. Ваш город:
+      <input type="text" id="q1" class="field">
+
+      2. Ваш возраст:
+      <input type="number" id="q2" class="field">
+
+      3. Ваш email:
+      <input type="email" id="q3" class="field">
+
+      4. Дата рождения:
+      <input type="date" id="q4" class="field">
+
+      5. Во сколько вы просыпаетесь?
+      <input type="time" id="q5" class="field">
+
+      6. Любимое время года:
+      <select id="q6" class="field">
+        <option value="">-- Выберите --</option>
+        <option value="Зима">Зима</option>
+        <option value="Весна">Весна</option>
+        <option value="Лето">Лето</option>
+        <option value="Осень">Осень</option>
+      </select>
+
+      7. Есть ли у вас питомец?
+      <div class="group">
+        <label><input type="radio" name="pet" id="petYes"> Да</label>
+        <label><input type="radio" name="pet" id="petNo"> Нет</label>
+      </div>
+
+      8. Ваши увлечения:
+      <div class="group">
+        <label><input type="checkbox" id="h1"> Спорт</label>
+        <label><input type="checkbox" id="h2"> Игры</label>
+        <label><input type="checkbox" id="h3"> Музыка</label>
+      </div>
+
+      9. Интерес к программированию (от 1 до 10):
+      <div class="group">
+        1 <input type="range" id="q9" min="1" max="10" value="5"> 10
+      </div>
+
+      10. Немного о себе:
+      <textarea id="q10" class="field"></textarea>
+
+      <button type="button" id="sendBtn" onclick="sendForm()" disabled>Отправить</button>
+    </form>
+  </div>
+
+  <div id="block3" class="block" style="display: none;">
+    <h2 id="title3"></h2>
+    <div id="result"></div>
+    <button onclick="goHome()">На главную</button>
+  </div>
+
+  <script>
+    let savedAnswers =
+      "<p><b>1. Город:</b> Минск</p>" +
+      "<p><b>2. Возраст:</b> 20</p>" +
+      "<p><b>3. Email:</b> admin@mail.ru</p>" +
+      "<p><b>4. Дата рождения:</b> 2006-05-10</p>" +
+      "<p><b>5. Подъём:</b> 08:00</p>" +
+      "<p><b>6. Время года:</b> Лето</p>" +
+      "<p><b>7. Питомец:</b> Да</p>" +
+      "<p><b>8. Увлечения:</b> Игры, Музыка</p>" +
+      "<p><b>9. Интерес:</b> 8 / 10</p>" +
+      "<p><b>10. О себе:</b> Изучаю JS</p>";
+
+    function val(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function show(id) {
+      document.getElementById("block1").style.display = "none";
+      document.getElementById("blockAsk").style.display = "none";
+      document.getElementById("block2").style.display = "none";
+      document.getElementById("block3").style.display = "none";
+      document.getElementById(id).style.display = "block";
+    }
+
+    function login() {
+      let name = val("name");
+      let pass = val("pass");
+
+      if (name == "" || pass == "") {
+        alert("Введите имя и пароль!");
+        return;
+      }
+
+      document.getElementById("title2").innerText = "Анкета: " + name;
+      document.getElementById("title3").innerText = "Ответы: " + name;
+
+      if (name == "admin" && pass == "1234") {
+        document.getElementById("askTitle").innerText = "Добро пожаловать, " + name + "!";
+        show("blockAsk");
+      } else {
+        openSurvey();
+      }
+    }
+
+    function openSurvey() {
+      document.getElementById("form").reset();
+      document.getElementById("sendBtn").disabled = true;
+      show("block2");
+    }
+
+    function showSaved() {
+      document.getElementById("result").innerHTML = savedAnswers;
+      show("block3");
+    }
+
+    function checkForm() {
+      let pet = document.getElementById("petYes").checked || document.getElementById("petNo").checked;
+      let hobby = document.getElementById("h1").checked || document.getElementById("h2").checked || document.getElementById("h3").checked;
+
+      if (val("q1") != "" && val("q2") != "" && val("q3") != "" && val("q4") != "" && val("q5") != "" && val("q6") != "" && val("q10") != "" && pet && hobby) {
+        document.getElementById("sendBtn").disabled = false;
+      } else {
+        document.getElementById("sendBtn").disabled = true;
+      }
+    }
+
+    function sendForm() {
+      let pet = "Нет";
+      if (document.getElementById("petYes").checked) {
+        pet = "Да";
+      }
+
+      let hobbies = "";
+      if (document.getElementById("h1").checked) hobbies += "Спорт ";
+      if (document.getElementById("h2").checked) hobbies += "Игры ";
+      if (document.getElementById("h3").checked) hobbies += "Музыка ";
+
+      let html =
+        "<p><b>1. Город:</b> " + val("q1") + "</p>" +
+        "<p><b>2. Возраст:</b> " + val("q2") + "</p>" +
+        "<p><b>3. Email:</b> " + val("q3") + "</p>" +
+        "<p><b>4. Дата рождения:</b> " + val("q4") + "</p>" +
+        "<p><b>5. Подъём:</b> " + val("q5") + "</p>" +
+        "<p><b>6. Время года:</b> " + val("q6") + "</p>" +
+        "<p><b>7. Питомец:</b> " + pet + "</p>" +
+        "<p><b>8. Увлечения:</b> " + hobbies + "</p>" +
+        "<p><b>9. Интерес:</b> " + val("q9") + " / 10</p>" +
+        "<p><b>10. О себе:</b> " + val("q10") + "</p>";
+
+      if (val("name") == "admin") {
+        savedAnswers = html;
+      }
+
+      document.getElementById("result").innerHTML = html;
+      show("block3");
+    }
+
+    function goHome() {
+      document.getElementById("name").value = "";
+      document.getElementById("pass").value = "";
+      show("block1");
+    }
+  </script>
+
+</body>
+</html>
